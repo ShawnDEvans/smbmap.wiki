@@ -8,19 +8,18 @@ SMB protocol was initially underpinned by NetBIOS to provide an easy means for n
 
 The protocol provides an inter-process communication mechanism, which facilitates functions such as remote administration and authentication. For authentication, SMB protocol initially relied on LAN Man and NTLM, and was later enhanced to support NTLMv2 and Kerberos authentication. In an over simplified context NTLM is analogous to local authentication where Kerberos is associated with active directory server authentication. While this isn’t technically accurate, it helps conceptualize how SMB handles authentication.  For our purposes, SMBMap only leverages NTLM authentication. When a client authenticates to an SMB resource, the domain specified in the request instructs if the credentials are to be compared against a local SAM hive or passed to a domain controller for verification and validation. The primary difference between NTLM and Kerberos is that NTLM only authenticates the client, whereas Kerberos validates the client and server via a ticketing service. 
 
-## What is SMBMap?
+# What is SMBMap?
 SMBMap is a handy SMB enumeration utility! While core OS utilities exist that provide the ability to query SMB servers for lists of shared resources, these tools lack the ability to enumerate privileges. SMBMap was developed to address this gap. The tool was created with penetration testing in mind. SMB shares within large corporate network environments represent a substantial attack surface. It’s something of a rabbit hole or the wild west, and the larger the size of a network the more difficult securing these resources becomes. 
 
 As penetration testers, it is our duty to evaluate and exploit risk. The confluence of complex networks and limited time necessitates the ability to quickly and efficiently identify critical resources (domain controllers, database servers, web servers, etc) and discover means through which they could be targeted in attacks that could hopefully result in remote command execution. The notions of complexity and finite time introduces compromise. There’s never enough time to exhaustively evaluate everything, but sufficient time to identify the most critical areas of risk. SMBMap can be integrated into a testing methodology that facilitates the mass evaluation of SMB share resources in a relatively quick and efficient manner, commensurate with the constraints of an engagement. This is why SMBMap exists, and the reason why after seven years I still use it on every single internal network assessment. It’s an enormous blind spot in most organizations, and prior to SMBMap it remained difficult to know the true risk lurking in the data being shared via SMB. 
 
-## Neat, so what now? 
+## So what now? 
 First, keep in mind that SMBMap fills a fairly niche gap within a larger penetration testing methodology. SMB is a protocol ripe for exploitation, exemplified but the abundance of incredible tools available to the pen testing community. Many of these tools have functional overlap. After all, they all in some way shape or form communicate via SMB. But, they all fill a different gap, and I’d like to briefly cover general use cases for other SMB tools.
 
 ### Enum4Linux
-Enum4Linux is an older tool, but it still checks out. It’s a Perl script, but really it’s a well thought out wrapper for smbclient, nmblookup, and rpcclient. The primary benefit of Enum4Linux is the ability to quickly dump data from servers with a NULL session enabled. On your vanilla workstation this typically means you have limited access to share data. However, on a domain controller you can hit pay dirt and dump the user accounts, groups, group memberships, and in some instances password policy information. There’s nothing quite as nice as getting a complete list of domain usernames 5 minutes into an engagement. 
-
-### CrackMapExec
-CrackMapExec is the bees knees. It can match SMBMap one-to-one in features, and do an astonishing amount more. If you could only take one tool on an internal engagement, it should be CrackMapExec. It has features that can enumerate shares, search shares, auto download, recursive Grep across drives, remote command execution, Mimikatz modules, LSA secret dump modules, and the list goes on and on. However, with the deep feature set of CrackMapExec comes increased complexity, in terms of syntax and dependencies. The command syntax and general use isn't nearly as approachable as SMBMap, which why I still use SMBMap for general SMB share enumeration and file discovery, despite it being overshadowed in nearly every area.
+Enum4Linux is an older tool, but it still checks out. It’s a Perl script, but really it’s a well thought out wrapper for smbclient, nmblookup, and rpcclient. The primary benefit of Enum4Linux is the ability to quickly dump data from servers with a NULL session enabled. On your vanilla workstation this typically means you have limited access to share data. However, on a domain controller you can hit pay dirt and dump the user accounts, groups, group memberships, and in some instances password policy information. 
+### cm.exe
+CrackMapExec is the bees knees. It can match SMBMap one-to-one in features, and do an astonishing amount more. If you could only take one tool on an internal engagement, it should be CrackMapExec. It has features that can enumerate shares, search shares, auto download, recursive Grep across drives, remote command execution, Mimikatz modules, LSA secret dump modules, and the list goes on and on. However, with the deep feature set of CrackMapExec comes increased complexity, in terms of syntax and dependencies. The command syntax and general use isn't nearly as approachable as SMBMap, which is why I still use SMBMap for general SMB share enumeration and file discovery, despite it being overshadowed in nearly every area.
 
 ### Metasploit Framework
 Metasploit is a framework, not a tool, and it is packed with modules dedicated to interacting with SMB servers. While the functionality is deep, I most often use MSF for the "smb_login" and "smb_enumusers_domain" modules. The "smb_login" module is well suited for password spraying attacks. For example, identifying accounts protected by a weak password such as “Password1”. Once you’ve achieved remote command execution on a number of systems, the "smb_enumusers_domain" module provides a great way to quickly enumerate what users are logged into a system. This is very helpful in identifying systems that have a privileged account (such as a domain admin) logged in, which aids in prioritizing systems for compromise.
@@ -315,19 +314,20 @@ $ sudo ./smbmap.py --host-file test.txt -u administrator -p asdf1234 -L
 **Sample output:**
 ```
 $ sudo ./smbmap.py --host-file test.txt -u administrator -p asdf1234 --admin -q
-[+] BAM: ADMIN!!!   	IP: 192.168.86.46:445	Name: desktop-m8n2dcc.lan                               
-[+] BAM: ADMIN!!!       	IP: 192.168.86.43:445	Name: shawnevans-pc.lan  
+[+] BAM: ADMIN!   	IP: 192.168.86.46:445	Name: desktop-m8n2dcc.lan                               
+[+] BAM: ADMIN!       	IP: 192.168.86.43:445	Name: shawnevans-pc.lan  
 ```
 
-I hope this article provided some insight into how SMBMap can be used to make the job of finding needles in a stack of needles a more approachable challenge in a time boxed engagement. Thanks for reading!
+I hope this article provided some insight. Network scanning can be like finding a needle in a haystack. Thanks for reading!
 
 ### Future Plans
 In case you were curious - SMBMap is constantly being noodled with. Here are some features currently in development: 
 
-  * Support for mixed input files CIDR and single hosts/IPs
-  * Support for Nmap XML as input 
-  * Support for host lists to be read from stdin
-  * Threading (I’ve only been saying this for 7 years)
-  * Exclusions for specific paths (not just shares) 
-  * Better cleanup routines to ensure no output is left on a host (file content search)
+* _  _* Support for mixed input files CIDR and single hosts/IPs__
+*   __* Support for Nmap XML as input __
+*   __* Support for host lists to be read from stdin__
+*   __* Threading (I’ve only been saying this for 7 years)__
+*   __* Exclusions for specific paths (not just shares) __
+*   __* Better cleanup routines to ensure no output is left on a host (file content search)__
 
+**`CREATIVE COMMONS LICENSE V1. ALL RIGHTS RESERVED ©`**
